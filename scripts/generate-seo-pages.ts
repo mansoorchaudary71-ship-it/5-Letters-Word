@@ -128,6 +128,17 @@ function jsonLd(route: RouteInfo): string {
     description: HOME_ROUTE.description,
     inLanguage: 'en',
     publisher,
+    // The home page honours ?q= as a word search (see App.tsx), so the site
+    // can truthfully advertise a SearchAction. Only on the home page's graph.
+    ...(route.path === '/'
+      ? {
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: { '@type': 'EntryPoint', urlTemplate: `${url('/?q={search_term_string}')}` },
+            'query-input': 'required name=search_term_string',
+          },
+        }
+      : {}),
   });
 
   switch (route.kind) {
@@ -313,16 +324,46 @@ function sectionHtml(s: Section): string {
 function wordList(route: RouteInfo): string {
   if (route.kind !== 'list') return '';
   const words = wordsForFilter(route.filter);
+  // Link strategy: every word is linked from exactly one list page — its
+  // starting-letter page — so every word page is crawlable within 3 clicks of
+  // home. Linking every word on every list page would bloat the biggest lists
+  // (containing-E, 2-vowel words) past the 150 KB HTML budget for no extra
+  // crawl benefit, since each word already has its one home link.
+  const linkAll =
+    route.filter.startsWith !== undefined &&
+    route.filter.startsWith.length === 1 &&
+    route.filter.endsWith === undefined &&
+    route.filter.contains === undefined &&
+    route.filter.tag === undefined &&
+    route.filter.pattern === undefined &&
+    route.filter.vowels === undefined;
   const described = words.filter((w) => w.isCommon);
   const others = words.filter((w) => !w.isCommon);
   let out = `<h2>${words.length.toLocaleString('en-US')} five-letter words</h2>`;
+  if (linkAll) {
+    // Defined words keep the full entry; the rest are compact links. With a
+    // ~16,000-word dictionary, a full <li> per word would push the biggest
+    // start pages past the 150 KB HTML budget for no extra crawl benefit.
+    if (described.length > 0) {
+      out += `<ul>${described
+        .map((w) => `<li><a href="${href(wordPath(w.word))}"><strong>${w.word}</strong></a> (${esc(w.partOfSpeech)}): ${esc(w.definition)} Scrabble score: ${w.scrabbleScore}.</li>`)
+        .join('')}</ul>`;
+    }
+    if (others.length > 0) {
+      out += `<p>More valid words: ${others.map((w) => `<a href="${href(wordPath(w.word))}">${w.word}</a>`).join(', ')}.</p>`;
+    }
+    return out;
+  }
   if (described.length > 0) {
     out += `<ul>${described
       .map((w) => `<li><a href="${href(wordPath(w.word))}"><strong>${w.word}</strong></a> (${esc(w.partOfSpeech)}): ${esc(w.definition)} Scrabble score: ${w.scrabbleScore}.</li>`)
       .join('')}</ul>`;
   }
   if (others.length > 0) {
-    out += `<p>More valid words: ${others.map((w) => `${w.word} (${w.scrabbleScore})`).join(', ')}.</p>`;
+    // Scores omitted here: with ~16,000 words, "WORD (score)" per entry
+    // pushed the 2-vowel page past 150 KB. Scores still show on every word
+    // page and on the defined entries above.
+    out += `<p>More valid words: ${others.map((w) => w.word).join(', ')}.</p>`;
   }
   return out;
 }

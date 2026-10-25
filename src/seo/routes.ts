@@ -4,7 +4,7 @@
 import { ALL_WORDS } from '../data/words';
 import { SITE_NAME } from './site';
 import { TOOL_CONTENT } from './toolContent';
-import { DEFINED_WORDS, clip, describeList, describeWord, hasWordPage, wordPath, wordsForFilter } from './content';
+import { clip, describeList, describeWord, hasWordPage, wordPath, wordsForFilter } from './content';
 import { GUIDE_ROUTES, STATIC_ROUTES } from './pages';
 
 export { SITE_NAME };
@@ -14,6 +14,10 @@ export interface Filter {
   endsWith?: string;
   contains?: string;
   tag?: string;
+  /** Exact-position pattern, e.g. "_A___" = A in the second position. */
+  pattern?: string;
+  /** Exact vowel count (A, E, I, O, U), e.g. 2. */
+  vowels?: number;
 }
 export interface Faq {
   q: string;
@@ -80,6 +84,7 @@ const TAG_PATHS: Record<string, string> = {
   'double-letters': '/5-letter-words-with-double-letters/',
   'high-scoring': '/high-scoring-5-letter-scrabble-words/',
   'vowel-rich': '/5-letter-words-with-many-vowels/',
+  'rare-letters': '/5-letter-words-with-rare-letters-j-q-x-z/',
 };
 
 export const tabPath = (tab: Tab): string => (tab === 'article' || tab === 'word' ? '/' : TAB_PATHS[tab]);
@@ -381,6 +386,8 @@ const BASE_ROUTES: RouteInfo[] = [
           { label: '5-letter palindromes', path: '/5-letter-palindromes/' },
           { label: '5-letter words with no vowels', path: '/5-letter-words-with-no-vowels/' },
           { label: '5-letter words with many vowels', path: '/5-letter-words-with-many-vowels/' },
+          { label: '5-letter words with rare letters (J, Q, X, Z)', path: '/5-letter-words-with-rare-letters-j-q-x-z/' },
+          { label: '5-letter words with 2 vowels', path: '/5-letter-words-with-2-vowels/' },
         ],
       },
       {
@@ -573,6 +580,14 @@ const TAG_DEFS: TagDef[] = [
     intro: 'Vowel-heavy words such as AUDIO and ADIEU help you test several vowels in one guess.',
     subject: 'contain three or more vowels',
   },
+  {
+    tag: 'rare-letters',
+    title: '5-Letter Words With J, Q, X or Z: Rare Letters',
+    description: 'Five-letter words that use the rare letters J, Q, X or Z, with Scrabble scores. The highest-value tiles in the game.',
+    h1: '5-Letter Words With Rare Letters (J, Q, X, Z)',
+    intro: 'Words built on J, Q, X or Z score far more than ordinary words, which is why they are the most valuable tiles in Scrabble and Words With Friends. Here are the five-letter words that contain at least one of them.',
+    subject: 'contain a rare letter (J, Q, X or Z)',
+  },
 ];
 
 function listRoute(
@@ -583,12 +598,15 @@ function listRoute(
   h1: string,
   intro: string[],
   subject: string,
-  focus: { kind: 'start' | 'end' | 'contains'; value: string } | undefined,
+  focus: { kind: 'start' | 'end' | 'contains' | 'position' | 'vowels'; value: string; index?: number } | undefined,
   related: Link[],
   extraSections: Section[] = [],
+  // Single-letter start pages are exempt: even a 3-word page (X) is a real query
+  // and the only crawlable home for those words.
+  force = false,
 ): RouteInfo | null {
   const words = wordsForFilter(filter);
-  if (words.length < MIN_WORDS) return null;
+  if (words.length < MIN_WORDS && !force) return null;
   const copy = describeList(words, subject, focus);
   return {
     path,
@@ -658,6 +676,8 @@ function listRoutes(): RouteInfo[] {
           ...near.map((n) => ({ label: `5-letter words starting with ${n}`, path: startsPath(n) })),
           ...TOOL_LINKS,
         ],
+        [],
+        true,
       ),
     );
     push(
@@ -728,6 +748,63 @@ function listRoutes(): RouteInfo[] {
       ),
     );
   }
+
+  // Letter-position pages: "5 letter words with A as the second letter" and friends.
+  // The first position is already covered by the starting-letter pages, so positions 2-5 are new.
+  const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth'];
+  const positionPath = (L: string, pos: number) => `/5-letter-words-with-${L.toLowerCase()}-as-${ORDINALS[pos]}-letter/`;
+  for (let pos = 1; pos < 5; pos++) {
+    for (const L of LETTERS) {
+      const pattern = ['_', '_', '_', '_', '_'];
+      pattern[pos] = L;
+      const ord = ORDINALS[pos];
+      const cap = ord[0].toUpperCase() + ord.slice(1);
+      push(
+        listRoute(
+          positionPath(L, pos),
+          { pattern: pattern.join('') },
+          `5-Letter Words With ${L} as the ${cap} Letter: Full List`,
+          `Every 5-letter word with ${L} as the ${ord} letter:`,
+          `5-Letter Words With ${L} as the ${cap} Letter`,
+          [
+            `Below are five-letter words with ${L} in the ${ord} position. That fixed tile is exactly what a green tile in Wordle gives you, so this list is the fastest way to finish a puzzle once one middle or last letter is known.`,
+          ],
+          `have ${L} as the ${ord} letter`,
+          { kind: 'position', value: L, index: pos },
+          [
+            { label: `5-letter words starting with ${L}`, path: startsPath(L) },
+            { label: `5-letter words ending with ${L}`, path: endsPath(L) },
+            { label: `5-letter words containing ${L}`, path: containsPath(L) },
+            ...TOOL_LINKS,
+          ],
+        ),
+      );
+    }
+  }
+
+  // Vowel-count pages: exactly 1, 2, 3 or 4 vowels (0 is the existing no-vowels page).
+  for (const n of [1, 2, 3, 4]) {
+    const plural = n === 1 ? 'vowel' : 'vowels';
+    push(
+      listRoute(
+        `/5-letter-words-with-${n}-${plural}/`,
+        { vowels: n },
+        `5-Letter Words With ${n} ${n === 1 ? 'Vowel' : 'Vowels'}: Full List`,
+        `Every 5-letter word with exactly ${n} ${plural}:`,
+        `5-Letter Words With ${n} ${n === 1 ? 'Vowel' : 'Vowels'}`,
+        [
+          `Below are five-letter words that contain exactly ${n} ${plural} (counting A, E, I, O and U). Vowel count is one of the quickest Wordle filters: once your guesses have ruled vowels in or out, it cuts the candidate list sharply.`,
+        ],
+        `contain exactly ${n} ${plural}`,
+        { kind: 'vowels', value: String(n) },
+        [
+          { label: '5-letter words with no vowels', path: TAG_PATHS['no-vowels'] },
+          { label: '5-letter words with many vowels', path: TAG_PATHS['vowel-rich'] },
+          ...TOOL_LINKS,
+        ],
+      ),
+    );
+  }
   return out;
 }
 
@@ -737,7 +814,7 @@ const startPageExists = (L: string) => KNOWN_LIST_PATHS.has(startsPath(L));
 
 /** URL for a finder filter, or null when the filter has no dedicated page. */
 export function filterPath(filter: Filter): string | null {
-  const keys = (Object.keys(filter) as Array<keyof Filter>).filter((k) => filter[k]);
+  const keys = (Object.keys(filter) as Array<keyof Filter>).filter((k) => filter[k] !== undefined && filter[k] !== '');
   if (keys.length === 0) return '/';
   if (keys.length > 1) return null;
   let candidate: string | null = null;
@@ -745,6 +822,17 @@ export function filterPath(filter: Filter): string | null {
   else if (filter.endsWith && /^[a-z]{1,2}$/i.test(filter.endsWith)) candidate = endsPath(filter.endsWith);
   else if (filter.contains && /^[a-z]$/i.test(filter.contains)) candidate = containsPath(filter.contains);
   else if (filter.tag && TAG_PATHS[filter.tag]) candidate = TAG_PATHS[filter.tag];
+  else if (filter.pattern) {
+    // Exactly one known letter in a 5-slot pattern, e.g. "_A___" -> second-letter page.
+    const slots = filter.pattern.toUpperCase().split('');
+    const filled = slots.map((c, i) => (c !== '_' && c !== '' ? i : -1)).filter((i) => i >= 0);
+    if (filled.length === 1 && filled[0] > 0) {
+      const ord = ['first', 'second', 'third', 'fourth', 'fifth'][filled[0]];
+      candidate = `/5-letter-words-with-${slots[filled[0]].toLowerCase()}-as-${ord}-letter/`;
+    }
+  } else if (filter.vowels !== undefined && filter.vowels >= 1 && filter.vowels <= 4) {
+    candidate = `/5-letter-words-with-${filter.vowels}-${filter.vowels === 1 ? 'vowel' : 'vowels'}/`;
+  }
   return candidate && KNOWN_LIST_PATHS.has(candidate) ? candidate : null;
 }
 
@@ -767,6 +855,8 @@ const withSitemapPage = (routes: RouteInfo[]): RouteInfo => ({
     { heading: 'Words by starting letter', links: routes.filter((r) => r.path.includes('-starting-with-')).map((r) => ({ label: r.h1, path: r.path })) },
     { heading: 'Words by ending letter', links: routes.filter((r) => r.path.includes('-ending-with-')).map((r) => ({ label: r.h1, path: r.path })) },
     { heading: 'Words containing a letter', links: routes.filter((r) => r.path.includes('-containing-')).map((r) => ({ label: r.h1, path: r.path })) },
+    { heading: 'Words by letter position', links: routes.filter((r) => /-as-(second|third|fourth|fifth)-letter\/$/.test(r.path)).map((r) => ({ label: r.h1, path: r.path })) },
+    { heading: 'Words by vowel count', links: routes.filter((r) => /-with-\d-vowels?\/$/.test(r.path)).map((r) => ({ label: r.h1, path: r.path })) },
     { heading: 'About the site', links: routes.filter((r) => r.kind === 'page').map((r) => ({ label: r.h1, path: r.path })) },
   ].filter((s) => s.links.length > 0),
 });
@@ -779,12 +869,25 @@ const END_LINKS = hubLinks(endsPath, LETTERS, (v) => v);
 const CONTAINS_LINKS = hubLinks(containsPath, LETTERS, (v) => v);
 const PREFIX_LINKS = hubLinks(startsPath, PREFIXES, (v) => v);
 const SUFFIX_LINKS = hubLinks(endsPath, SUFFIXES, (v) => v);
+const ORDINALS_HUB = ['first', 'second', 'third', 'fourth', 'fifth'];
+const POSITION_LINKS: Link[] = [];
+for (let pos = 1; pos < 5; pos++) {
+  for (const v of LETTERS) {
+    const p = `/5-letter-words-with-${v.toLowerCase()}-as-${ORDINALS_HUB[pos]}-letter/`;
+    if (KNOWN_LIST_PATHS.has(p)) POSITION_LINKS.push({ label: `${v} as ${ORDINALS_HUB[pos]} letter`, path: p });
+  }
+}
+const VOWEL_LINKS: Link[] = [1, 2, 3, 4]
+  .map((n) => ({ label: `Words with ${n} ${n === 1 ? 'vowel' : 'vowels'}`, path: `/5-letter-words-with-${n}-${n === 1 ? 'vowel' : 'vowels'}/` }))
+  .filter((l) => KNOWN_LIST_PATHS.has(l.path));
 const HUB_SECTIONS: Section[] = [
   { heading: '5-letter words by starting letter', links: START_LINKS },
   { heading: '5-letter words by ending letter', links: END_LINKS },
   { heading: '5-letter words containing a letter', links: CONTAINS_LINKS },
   { heading: 'Common starting letter pairs', links: PREFIX_LINKS },
   { heading: 'Common endings', links: SUFFIX_LINKS },
+  { heading: '5-letter words by letter position', links: POSITION_LINKS },
+  { heading: '5-letter words by vowel count', links: VOWEL_LINKS },
 ];
 BASE_ROUTES[0].sections = [...(BASE_ROUTES[0].sections ?? []), HUB_SECTIONS[0]];
 BASE_ROUTES.find((r) => r.path === TAB_PATHS.browse)!.sections = HUB_SECTIONS;
@@ -808,9 +911,9 @@ for (const r of CORE_ROUTES) {
 export const ALL_ROUTES: RouteInfo[] = [...CORE_ROUTES, withSitemapPage(CORE_ROUTES)];
 export const HOME_ROUTE: RouteInfo = ALL_ROUTES[0];
 
-/** Word pages are created on demand (about 500 of them), so they are not part of ALL_ROUTES. */
+/** Word pages are created for every word in the dictionary, so they are not part of ALL_ROUTES. */
 export function buildWordRoute(word: string): RouteInfo | null {
-  const entry = DEFINED_WORDS.find((w) => w.word === word.toUpperCase());
+  const entry = ALL_WORDS.find((w) => w.word === word.toUpperCase());
   if (!entry) return null;
   const c = describeWord(entry, startPageExists);
   return {
@@ -828,7 +931,7 @@ export function buildWordRoute(word: string): RouteInfo | null {
     wordSlug: entry.word,
   };
 }
-export const wordRoutes = (): RouteInfo[] => DEFINED_WORDS.map((w) => buildWordRoute(w.word)!).filter(Boolean);
+export const wordRoutes = (): RouteInfo[] => ALL_WORDS.map((w) => buildWordRoute(w.word)!).filter(Boolean);
 
 const ROUTE_BY_PATH = new Map(ALL_ROUTES.map((r) => [r.path, r]));
 

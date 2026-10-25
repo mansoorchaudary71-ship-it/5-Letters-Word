@@ -77,8 +77,9 @@ export const Hero: React.FC<HeroProps> = ({ heading, onNavigate, onSelectWord })
   const total = ALL_WORDS.length;
   const defined = useMemo(() => ALL_WORDS.filter((w) => w.isCommon).length, []);
   const rows = useMemo(() => {
-    const picked = pickMarqueeWords(32);
-    return [picked.slice(0, 16), picked.slice(16)];
+    // 24 cards (12 per row) keeps the hero light: the old 32 doubled to 64 DOM cards.
+    const picked = pickMarqueeWords(24);
+    return [picked.slice(0, 12), picked.slice(12)];
   }, []);
 
   return (

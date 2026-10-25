@@ -22,12 +22,19 @@ export function joinList(items: string[]): string {
 }
 
 export function wordsForFilter(filter: Filter): WordEntry[] {
-  const { startsWith, endsWith, contains, tag } = filter;
+  const { startsWith, endsWith, contains, tag, pattern, vowels } = filter;
   return ALL_WORDS.filter((w) => {
     if (startsWith && !w.word.startsWith(startsWith.toUpperCase())) return false;
     if (endsWith && !w.word.endsWith(endsWith.toUpperCase())) return false;
     if (contains && !w.word.includes(contains.toUpperCase())) return false;
     if (tag && !w.tags.includes(tag)) return false;
+    if (pattern) {
+      const p = pattern.toUpperCase();
+      for (let i = 0; i < 5; i++) {
+        if (p[i] && p[i] !== '_' && w.word[i] !== p[i]) return false;
+      }
+    }
+    if (vowels !== undefined && w.vowels !== vowels) return false;
     return true;
   });
 }
@@ -59,7 +66,7 @@ export interface ListCopy {
  * Copy for a list page. `subject` completes the sentence "five-letter words that ___",
  * e.g. "start with S", "end in ER", "contain Q".
  */
-export function describeList(words: WordEntry[], subject: string, focus?: { kind: 'start' | 'end' | 'contains'; value: string }): ListCopy {
+export function describeList(words: WordEntry[], subject: string, focus?: { kind: 'start' | 'end' | 'contains' | 'position' | 'vowels'; value: string; index?: number }): ListCopy {
   const n = words.length;
   const defined = words.filter((w) => w.isCommon).length;
   const best = topScoring(words, 3);
@@ -83,6 +90,20 @@ export function describeList(words: WordEntry[], subject: string, focus?: { kind
       const top = topLetters(words, idx);
       about.push(
         `Just before the ending ${L}, the most common letters are ${joinList(top.map(([l, c]) => `${l} (${nf(c)} words)`))}. If your last letters are green, try those first.`,
+      );
+    } else if (focus.kind === 'position') {
+      const ord = ['first', 'second', 'third', 'fourth', 'fifth'];
+      const idx = focus.index ?? 1;
+      const firsts = topLetters(words, 0);
+      const lasts = topLetters(words, 4);
+      about.push(
+        `Every word here has ${L} in the ${ord[idx]} position, so that one fixed tile already removes most of the dictionary. Among these words the most common first letters are ${joinList(firsts.map(([l, c]) => `${l} (${nf(c)} words)`))} and the most common last letters are ${joinList(lasts.map(([l, c]) => `${l} (${nf(c)} words)`))}. If you also know a starting or ending letter, combine it with this position to narrow the list further.`,
+      );
+    } else if (focus.kind === 'vowels') {
+      const n = Number(focus.value);
+      const firsts = topLetters(words, 0);
+      about.push(
+        `Every word here contains exactly ${n} vowel${n === 1 ? '' : 's'} (A, E, I, O or U). That count is a useful Wordle clue on its own: when your guesses have ruled out some vowels, a word with exactly this many vowels is a strong next test. The most common first letters in this list are ${joinList(firsts.map(([l, c]) => `${l} (${nf(c)} words)`))}.`,
       );
     } else {
       const positions = [0, 1, 2, 3, 4].map((i) => [i, words.filter((w) => w.word[i] === L).length] as [number, number]).sort((a, b) => b[1] - a[1]);
@@ -119,7 +140,9 @@ export function describeList(words: WordEntry[], subject: string, focus?: { kind
 }
 
 // ---------------------------------------------------------------------------------------------
-// Word pages: one indexable page per word that has a hand-written definition (thin entries get none).
+// Word pages: one indexable page per word in the dictionary. Words with a hand-written
+// definition show it; every other page is built from real data (scores, pattern, anagrams,
+// related lists) so no page is an empty template.
 // ---------------------------------------------------------------------------------------------
 
 const ANAGRAMS = new Map<string, string[]>();
@@ -150,9 +173,9 @@ const usageOf = (pos: string): string => {
 };
 
 export const DEFINED_WORDS: WordEntry[] = ALL_WORDS.filter((w) => w.isCommon);
-const DEFINED_SET = new Set(DEFINED_WORDS.map((w) => w.word));
+const ALL_SET = new Set(ALL_WORDS.map((w) => w.word));
 export const wordPath = (word: string) => `/word/${word.toLowerCase()}/`;
-export const hasWordPage = (word: string) => DEFINED_SET.has(word.toUpperCase());
+export const hasWordPage = (word: string) => ALL_SET.has(word.toUpperCase());
 export const anagramsOf = (word: string): string[] => (ANAGRAMS.get(word.toUpperCase().split('').sort().join('')) ?? []).filter((w) => w !== word.toUpperCase());
 
 export interface WordCopy {
@@ -185,7 +208,12 @@ export function describeWord(entry: WordEntry, startPageExists: (prefix: string)
       ? ` Because it repeats ${joinList(repeated)}, a guess can colour one copy yellow or green and the other grey.`
       : '');
 
-  const about: string[] = [`${W} is used as ${usage}. ${entry.definition}`];
+  const defined = entry.isCommon;
+  const about: string[] = [
+    defined
+      ? `${W} is used as ${usage}. ${entry.definition}`
+      : `${W} is a five-letter English word accepted in word games. It has no hand-written definition on this site yet, so this page gives you everything the data can say about it: its spelling, Scrabble and Words With Friends scores, letter pattern, anagrams and the word lists it belongs to.`,
+  ];
   if (entry.example) about.push(`Example: "${entry.example}"`);
   about.push(
     `${W} is spelled ${W.split('').join('-')}. It has ${v} vowel${v === 1 ? '' : 's'} and ${5 - v} consonant${5 - v === 1 ? '' : 's'}, starts with ${W[0]} and ends with ${W[4]}${dbl ? ', and it contains a double letter' : ''}. In Scrabble the base tile score is ${entry.scrabbleScore} points; in Words With Friends it is ${entry.wwfScore}.`,
@@ -198,7 +226,9 @@ export function describeWord(entry: WordEntry, startPageExists: (prefix: string)
   );
 
   const faq: Faq[] = [
-    { q: `What does ${W} mean?`, a: `${W} is used as ${usage}. ${entry.definition}` },
+    defined
+      ? { q: `What does ${W} mean?`, a: `${W} is used as ${usage}. ${entry.definition}` }
+      : { q: `Is ${W} a real word?`, a: `${W} appears in our five-letter word list, which is built for word games such as Wordle, Scrabble and Words With Friends. It does not yet have a hand-written definition on this site.` },
     { q: `Is ${W} a good Wordle guess?`, a: wordleNote },
     {
       q: `How many points is ${W} worth in Scrabble?`,
@@ -216,13 +246,15 @@ export function describeWord(entry: WordEntry, startPageExists: (prefix: string)
   const related: Link[] = [];
   const seen = new Set<string>([W]);
   const add = (word: string, label?: string) => {
-    if (seen.has(word) || !DEFINED_SET.has(word) || related.length >= 12) return;
+    if (seen.has(word) || !ALL_SET.has(word) || related.length >= 12) return;
     seen.add(word);
     related.push({ label: label ?? word, path: wordPath(word) });
   };
   anagrams.forEach((a) => add(a, `${a} (anagram)`));
-  DEFINED_WORDS.filter((w) => w.word.startsWith(W.slice(0, 2))).slice(0, 6).forEach((w) => add(w.word));
-  DEFINED_WORDS.filter((w) => w.word.endsWith(W.slice(3))).slice(0, 6).forEach((w) => add(w.word));
+  // Defined words first, then the rest of the dictionary, so related links are useful on every page.
+  const pool = [...DEFINED_WORDS, ...ALL_WORDS];
+  pool.filter((w) => w.word.startsWith(W.slice(0, 2))).slice(0, 6).forEach((w) => add(w.word));
+  pool.filter((w) => w.word.endsWith(W.slice(3))).slice(0, 6).forEach((w) => add(w.word));
 
   const crumbs: Link[] = [{ label: '5-Letter Words A-Z', path: '/5-letter-words-a-z/' }];
   if (startPageExists(W[0])) crumbs.push({ label: `Words Starting With ${W[0]}`, path: `/5-letter-words-starting-with-${W[0].toLowerCase()}/` });
@@ -232,8 +264,10 @@ export function describeWord(entry: WordEntry, startPageExists: (prefix: string)
     faq,
     related,
     crumbs,
-    title: `${W}: Meaning, Scrabble Score & Anagrams`,
-    description: `${W} is a 5-letter ${pos.split(' / ')[0]}. ${entry.definition} Scrabble score ${entry.scrabbleScore}, Words With Friends ${entry.wwfScore}.`.slice(0, 160),
-    h1: `${W}: Definition, Score & Anagrams`,
+    title: defined ? `${W}: Meaning, Scrabble Score & Anagrams` : `${W}: Scrabble Score, Anagrams & Wordle Tips`,
+    description: defined
+      ? `${W} is a 5-letter ${pos.split(' / ')[0]}. ${entry.definition} Scrabble score ${entry.scrabbleScore}, Words With Friends ${entry.wwfScore}.`.slice(0, 160)
+      : `${W} is a 5-letter word. Scrabble score ${entry.scrabbleScore}, Words With Friends ${entry.wwfScore}, ${v} vowels, anagrams and Wordle tips.`.slice(0, 160),
+    h1: defined ? `${W}: Definition, Score & Anagrams` : `${W}: Score, Anagrams & Wordle Tips`,
   };
 }

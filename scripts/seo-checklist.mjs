@@ -30,7 +30,7 @@ const pages = files.map((file) => {
     canonical: get(/<link rel="canonical" href="([^"]*)"/), robots: get(/<meta name="robots" content="([^"]*)"/) };
 }).filter((p) => !p.is404);
 
-const LEGAL = ['/about/', '/privacy-policy/', '/terms/', '/contact/']; // short by nature; not ranking pages
+const LEGAL = ['/about/', '/privacy-policy/', '/cookie-policy/', '/terms/', '/contact/']; // short by nature; not ranking pages
 const checks = [];
 const check = (name, fn) => {
   const bad = pages.filter((p) => !fn(p));

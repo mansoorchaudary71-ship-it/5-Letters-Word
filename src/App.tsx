@@ -69,15 +69,17 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  // Once the first page is up, warm the other tools while the browser is idle
+  // Once the first page is up, warm the other tools after a delay so the first
+  // paint is never competing with five extra chunks. Skip entirely on data-saver.
   useEffect(() => {
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(preloadTools, { timeout: 2000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const t = window.setTimeout(preloadTools, 1200);
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+    const t = window.setTimeout(preloadTools, 4000);
     return () => window.clearTimeout(t);
   }, []);
+
+  // Home-page search from a ?q= URL (used by the WebSite SearchAction schema).
+  const [homeQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
 
   // Global shortcuts: Ctrl/Cmd+K or "/" opens search
   useEffect(() => {
@@ -164,7 +166,7 @@ export default function App() {
         <Suspense fallback={<div className="py-24 flex justify-center" role="status" aria-label="Loading"><span className="w-5 h-5 rounded-full border-2 border-slate-200 border-t-brand animate-spin" /></div>}>
           {activeTab === 'finder' && (
             <WordFinder
-              key={`${finderFilter.startsWith || ''}-${finderFilter.endsWith || ''}-${finderFilter.contains || ''}-${finderFilter.tag || ''}`}
+              key={`${finderFilter.startsWith || ''}-${finderFilter.endsWith || ''}-${finderFilter.contains || ''}-${finderFilter.tag || ''}-${finderFilter.pattern || ''}-${finderFilter.vowels ?? ''}`}
               onSelectWord={setSelectedWord}
               isFavorite={isFavorite}
               onToggleFavorite={toggleFavorite}
@@ -172,6 +174,9 @@ export default function App() {
               initialEndsWith={finderFilter.endsWith || ''}
               initialContains={finderFilter.contains || ''}
               initialTag={finderFilter.tag || 'all'}
+              initialPattern={finderFilter.pattern || ''}
+              initialSearch={isHome ? homeQuery : ''}
+              initialVowelFilter={finderFilter.vowels === undefined ? 'all' : finderFilter.vowels === 4 ? '4+' : String(finderFilter.vowels)}
               heading={route.h1}
               asSubheading={isHome}
             />

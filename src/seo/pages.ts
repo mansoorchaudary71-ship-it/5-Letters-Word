@@ -32,6 +32,11 @@ export const GUIDE_ROUTES: RouteInfo[] = [
           { label: 'Wordle Strategy: How to Solve in Fewer Guesses', path: '/guides/wordle-strategy/' },
           { label: 'Scrabble Five-Letter Words: Scoring and Tactics', path: '/guides/scrabble-five-letter-words/' },
           { label: 'How to Find a 5-Letter Word From the Letters You Know', path: '/guides/find-a-word-from-letters/' },
+          { label: 'Wordle Hints: Clues Without Spoiling the Answer', path: '/guides/wordle-hints/' },
+          { label: 'Wordle Hard Mode: Rules, Strategy & Tips', path: '/guides/wordle-hard-mode/' },
+          { label: 'Dordle & Quordle: Multi-Word Wordle Strategy', path: '/guides/wordle-variants-dordle-quordle/' },
+          { label: '5-Letter Words for Kids: Vocabulary & Games', path: '/guides/5-letter-words-for-kids/' },
+          { label: 'Crossword 5-Letter Words: Solve Faster', path: '/guides/crossword-5-letter-words/' },
         ],
       },
     ],
@@ -213,6 +218,291 @@ export const GUIDE_ROUTES: RouteInfo[] = [
       },
     ],
   },
+  {
+    ...base,
+    kind: 'guide',
+    path: '/guides/wordle-hints/',
+    title: 'Wordle Hints: Clues Without Spoiling the Answer',
+    description: 'How to get a Wordle hint that helps without giving the answer away: five hint types, how to use a solver for hints, and when to stop.',
+    h1: 'Wordle Hints: Clues Without Spoiling the Answer',
+    published: '2026-10-25',
+    crumbs: [{ label: 'Guides', path: '/guides/' }],
+    about: [
+      'A good Wordle hint points you in the right direction and leaves the final discovery to you. This guide explains the five kinds of hint that help most, and how to get them from this site without spoiling the puzzle.',
+    ],
+    sections: [
+      {
+        heading: '1. What a good hint tells you (and what it hides)',
+        body: [
+          'A hint should narrow the field without naming the word. Useful hints reveal a property of the answer, such as its first letter, how many vowels it has, or a pattern it fits. A hint that names the word is not a hint at all, and it ends the puzzle instead of helping you solve it.',
+        ],
+      },
+      {
+        heading: '2. Five hint types that do not spoil the puzzle',
+        body: [
+          'First letter: knowing the opening letter turns thousands of candidates into a few hundred. Vowel count: knowing whether the word has one, two or three vowels rules out whole families at once. Letter position: knowing that a letter sits in the second or fourth position is a strong clue that still leaves many options. Word family: knowing the word rhymes with a group or shares an ending such as -ER or -LY points to a pattern, not a single answer. Part of speech: knowing the answer is a noun, a verb or an adjective helps when several similar words remain.',
+        ],
+        links: [
+          { label: '5-letter words with 2 vowels', path: '/5-letter-words-with-2-vowels/' },
+          { label: '5-letter words ending in ER', path: '/5-letter-words-ending-with-er/' },
+        ],
+      },
+      {
+        heading: '3. Use the solver as a hint machine',
+        body: [
+          'Enter your green, yellow and grey clues into the Wordle Solver, but do not read the answer list. Instead, look only at the count of remaining words and at the suggested next guess. A suggested guess that tests several new letters is itself a hint: it tells you which letters are worth checking next, without telling you the answer.',
+        ],
+        links: [{ label: 'Wordle Solver', path: '/wordle-solver/' }],
+      },
+      {
+        heading: '4. When to take a hint and when to walk away',
+        body: [
+          'Take a hint when you are stuck with two guesses left and a rhyme trap in front of you, because one wrong guess can end the run. Skip hints when you still have guesses to spend and the puzzle is enjoyable: the satisfaction of Wordle comes from the solve, and a hint taken too early trades that away for nothing.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: 'Does this site publish today\'s Wordle answer?',
+        a: 'No. This site does not publish daily puzzle answers, so the puzzle stays yours to solve. Use the Wordle Solver with your own clues, or the hint types in this guide, to narrow the answer down yourself.',
+      },
+      {
+        q: 'What is the best first Wordle hint?',
+        a: 'The vowel count is usually the most useful first hint, because it splits the dictionary into a few large groups. After that, a known letter position narrows things fastest.',
+      },
+      {
+        q: 'Is using a hint cheating?',
+        a: 'That is a personal choice. Most players treat hints the way crossword solvers treat a dictionary: a tool for when you are stuck, not a replacement for playing.',
+      },
+    ],
+  },
+  {
+    ...base,
+    kind: 'guide',
+    path: '/guides/wordle-hard-mode/',
+    title: 'Wordle Hard Mode: Rules, Strategy & Tips',
+    description: 'Wordle Hard Mode explained: the rules that change your guesses, why openers matter more, and tactics for traps and repeated letters.',
+    h1: 'Wordle Hard Mode: Rules, Strategy & Tips',
+    published: '2026-10-25',
+    crumbs: [{ label: 'Guides', path: '/guides/' }],
+    about: [
+      'Hard Mode adds one rule to Wordle: every guess after the first must use all the letters you have already revealed. That single rule changes which opening words work and how you escape rhyme traps.',
+    ],
+    sections: [
+      {
+        heading: '1. The Hard Mode rule, exactly',
+        body: [
+          'Once a letter is green, it must stay in that position in every later guess. Once a letter is yellow, it must appear somewhere in every later guess. Grey letters are not banned, but reusing them wastes a guess. The game enforces this: a guess that breaks the rule is rejected, so you cannot accidentally waste a turn.',
+        ],
+      },
+      {
+        heading: '2. Your opener matters more, not less',
+        body: [
+          'In normal play a weak opener can be rescued with a free second guess that tests fresh letters. In Hard Mode there are no free guesses: your second word must reuse whatever your opener revealed. Pick an opener built from common letters, such as CRANE, SLATE or RAISE, and use it every day so you learn how it behaves.',
+        ],
+        links: [
+          { label: 'Best Wordle starting words', path: '/best-wordle-starting-words/' },
+          { label: 'Letter frequency heatmap', path: '/letter-frequency/' },
+        ],
+      },
+      {
+        heading: '3. The rhyme trap is the real boss',
+        body: [
+          'Endings such as -IGHT, -OUND and -ATCH each fit many words, and Hard Mode forbids the usual escape: a guess that tests several first letters at once, because that guess would not reuse your green letters. The way out is to plan ahead. When you see a trap forming, spend an earlier guess on a word that is still a possible answer and also tests a trap letter, rather than guessing trap candidates one by one.',
+        ],
+      },
+      {
+        heading: '4. Repeated letters need extra care',
+        body: [
+          'A word with a double letter, such as SPEED or LLAMA, is harder in Hard Mode because the game only tells you about the copies you guessed. If one copy is green and the other grey, the answer contains that letter exactly once. Keep a list of double-letter words in mind when a pattern refuses to fit.',
+        ],
+        links: [{ label: '5-letter words with double letters', path: '/5-letter-words-with-double-letters/' }],
+      },
+    ],
+    faq: [
+      {
+        q: 'What is the difference between Wordle and Wordle Hard Mode?',
+        a: 'Hard Mode requires every later guess to reuse all revealed green and yellow letters. Normal Wordle lets you guess any valid word at any time.',
+      },
+      {
+        q: 'Can you turn Hard Mode off mid-game?',
+        a: 'No. The setting applies to the game in progress, so decide before your first guess. You can change it between games.',
+      },
+      {
+        q: 'What is a good Hard Mode starting word?',
+        a: 'A word built from common letters in common positions, such as CRANE, SLATE or RAISE. Consistency matters more than the exact choice.',
+      },
+    ],
+  },
+  {
+    ...base,
+    kind: 'guide',
+    path: '/guides/wordle-variants-dordle-quordle/',
+    title: 'Dordle & Quordle: Multi-Word Wordle Strategy',
+    description: 'How Dordle, Quordle and Octordle change Wordle strategy: shared guesses, opener choice, and how to survive eight boards at once.',
+    h1: 'Dordle & Quordle: Multi-Word Wordle Strategy',
+    published: '2026-10-25',
+    crumbs: [{ label: 'Guides', path: '/guides/' }],
+    about: [
+      'Dordle asks you to solve two Wordle puzzles with shared guesses, Quordle four, and Octordle eight. Every guess counts on every board at once, which changes the strategy completely: a guess that is useless on one board can be the key to another.',
+    ],
+    sections: [
+      {
+        heading: '1. How the variants differ from Wordle',
+        body: [
+          'In Dordle you get seven guesses for two words, in Quordle nine guesses for four words, and in Octordle thirteen guesses for eight words. The boards share your guesses, and each board colours its own tiles. A letter can be green on one board, yellow on another and grey on a third, all from the same guess.',
+        ],
+      },
+      {
+        heading: '2. Open with breadth, not depth',
+        body: [
+          'A good variant opener tests many different letters, because it has to inform several boards at once. Vowel-heavy openers such as ADIEU or AUDIO, followed by a consonant-heavy second guess, usually reveal more across all boards than a single precise word. Avoid early guesses that only help one board.',
+        ],
+        links: [{ label: 'Best Wordle starting words', path: '/best-wordle-starting-words/' }],
+      },
+      {
+        heading: '3. Solve the easiest board first',
+        body: [
+          'Work on the board with the most green tiles first. Finishing a board early frees your attention for the rest, and its answer letters are often useful clues for the remaining boards. Leave the board with the fewest clues until last, when the other answers have narrowed it down.',
+        ],
+      },
+      {
+        heading: '4. Use the solver board by board',
+        body: [
+          'This site\'s Wordle Solver handles one board at a time. For a variant, enter the clues from the board you are working on, solve it, then move to the next board. Do not mix clues from different boards into one solver run, because a letter that is green on one board may be grey on another.',
+        ],
+        links: [{ label: 'Wordle Solver', path: '/wordle-solver/' }],
+      },
+    ],
+    faq: [
+      {
+        q: 'How many guesses do you get in Quordle?',
+        a: 'Nine guesses to solve four five-letter words. Dordle gives seven guesses for two words, and Octordle gives thirteen for eight words.',
+      },
+      {
+        q: 'Is the Wordle Solver useful for Quordle?',
+        a: 'Yes, one board at a time. Enter the green, yellow and grey clues for a single board, use the suggestions, then repeat for the next board.',
+      },
+      {
+        q: 'What is the best starting word for Dordle and Quordle?',
+        a: 'A word that tests many common letters, such as a vowel-heavy opener followed by a consonant-heavy second guess, works better than a word tuned to a single puzzle.',
+      },
+    ],
+  },
+  {
+    ...base,
+    kind: 'guide',
+    path: '/guides/5-letter-words-for-kids/',
+    title: '5-Letter Words for Kids: Vocabulary & Games',
+    description: 'Five-letter words for kids: how children learn vocabulary through Wordle-style games, spelling practice and classroom word play.',
+    h1: '5-Letter Words for Kids: Vocabulary & Games',
+    published: '2026-10-25',
+    crumbs: [{ label: 'Guides', path: '/guides/' }],
+    about: [
+      'Five letters is a friendly length for young learners: long enough to be interesting, short enough to hold in memory. This guide shows how parents and teachers can use five-letter words for vocabulary, spelling and reading confidence.',
+    ],
+    sections: [
+      {
+        heading: '1. Why five letters works for children',
+        body: [
+          'Most early reading words are short, and five letters adds just enough challenge to stretch a child without overwhelming them. Words such as APPLE, BRAVE, CLOUD, DANCE and EAGLE are concrete, easy to picture and fun to sound out, which is why they make good first vocabulary targets.',
+        ],
+      },
+      {
+        heading: '2. Classroom games that use five-letter words',
+        body: [
+          'Play a paper version of Wordle: one player picks a word and the others guess, marking letters as right, misplaced or absent. Or run a word-building race where teams make as many five-letter words as they can from a set of letter cards. Both games practise spelling, letter order and patience in a format children enjoy.',
+        ],
+        links: [{ label: 'Wordle practice game', path: '/wordle-practice/' }],
+      },
+      {
+        heading: '3. Build vocabulary one word family at a time',
+        body: [
+          'Teach words in families that share a pattern, such as words starting with SH, words ending in -IGHT, or words with double letters. A family gives a child a rule to remember instead of a single spelling, and the word lists on this site are grouped exactly that way.',
+        ],
+        links: [
+          { label: '5-letter words starting with SH', path: '/5-letter-words-starting-with-sh/' },
+          { label: '5-letter words with double letters', path: '/5-letter-words-with-double-letters/' },
+        ],
+      },
+      {
+        heading: '4. A note on supervision',
+        body: [
+          'This site hides a small blocklist of vulgar words, but it is not a complete child-safety filter and it is not a school dictionary. As with any website, supervise younger children and use the practice game and word lists together rather than leaving browsing unsupervised.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: 'What are some easy 5-letter words for kids?',
+        a: 'APPLE, BRAVE, CLOUD, DANCE, EAGLE, HAPPY and MUSIC are concrete, familiar words that children can picture and sound out.',
+      },
+      {
+        q: 'Can children play the Wordle practice game here?',
+        a: 'Yes, the practice game is free and unlimited, with no account. Younger children will still benefit from an adult playing alongside them.',
+      },
+      {
+        q: 'Is this site a school dictionary?',
+        a: 'No. It is a word-game reference with short, plain definitions for familiar words. For schoolwork, check words against a school dictionary as well.',
+      },
+    ],
+  },
+  {
+    ...base,
+    kind: 'guide',
+    path: '/guides/crossword-5-letter-words/',
+    title: 'Crossword 5-Letter Words: Solve Faster',
+    description: 'How to solve crossword clues that need a five-letter word: pattern-first searching, crossing letters, and common crossword fill.',
+    h1: 'Crossword 5-Letter Words: Solve Faster',
+    published: '2026-10-25',
+    crumbs: [{ label: 'Guides', path: '/guides/' }],
+    about: [
+      'Five-letter answers are everywhere in crosswords, from quick puzzles to cryptic grids. The fastest way to find one is to work from the pattern the crossing answers give you, not from the clue alone.',
+    ],
+    sections: [
+      {
+        heading: '1. Start from the pattern, not the clue',
+        body: [
+          'A clue such as "large bird" could be EAGLE or RAVEN, but a pattern such as _ A _ E _ narrows it at once. Fill in every crossing letter you are sure about, then search that exact pattern. The pattern boxes on the Word Finder are built for this: one box per position, blanks where you know nothing.',
+        ],
+        links: [{ label: 'Word Finder', path: '/' }],
+      },
+      {
+        heading: '2. Learn the common crossword fill',
+        body: [
+          'Crosswords reuse a small set of five-letter words because they fit awkward letter combinations. Watch for EERIE, OUIJA, ADIEU, ALIBI and ETUDE: words packed with vowels that constructors reach for again and again. Recognising them saves minutes on every puzzle.',
+        ],
+      },
+      {
+        heading: '3. Use crossings before guessing',
+        body: [
+          'One extra crossing letter can cut a candidate list from hundreds to a handful. If you are torn between two answers, solve a crossing clue first instead of guessing. A single confirmed letter in the second or fourth position is often worth more than a clever reading of the clue.',
+        ],
+        links: [{ label: '5-letter words with A as the second letter', path: '/5-letter-words-with-a-as-second-letter/' }],
+      },
+      {
+        heading: '4. Unscramble when the letters are jumbled',
+        body: [
+          'Some clues give you the letters in the wrong order, especially in anagram-style clues. Enter them into the Anagram Solver, with a blank tile if one letter is missing, and check each result against the clue before writing it in.',
+        ],
+        links: [{ label: 'Anagram Solver', path: '/anagram-solver/' }],
+      },
+    ],
+    faq: [
+      {
+        q: 'How do I find a 5-letter crossword answer with missing letters?',
+        a: 'Put the known letters into the pattern boxes in their positions and leave the rest blank. The Word Finder returns every word that fits.',
+      },
+      {
+        q: 'What are the most common 5-letter crossword answers?',
+        a: 'Vowel-heavy words such as EERIE, OUIJA, ADIEU and ALIBI appear often because they fit the letter patterns constructors need.',
+      },
+      {
+        q: 'Can I use the Wordle Solver for crosswords?',
+        a: 'Yes, for pattern-style clues: treat known letters as green, letters you know are in the word as yellow, and ruled-out letters as grey.',
+      },
+    ],
+  },
 ];
 
 const contactSection = SITE_CONTACT_EMAIL
@@ -234,7 +524,7 @@ export const STATIC_ROUTES: RouteInfo[] = [
       {
         heading: 'How the word list works',
         body: [
-          `The dictionary currently holds ${WORD_TOTAL} five-letter words. ${WORD_DEFINED} of them have a hand-written definition, a part of speech and an example sentence; the rest are accepted game words that are listed without a definition yet. Only words with a written definition get their own page, so every word page has something real to read. The number of defined words grows as entries are added.`,
+          `The dictionary currently holds ${WORD_TOTAL} five-letter words. ${WORD_DEFINED} of them have a hand-written definition, a part of speech and an example sentence; the rest are accepted game words that are listed without a definition yet. Every word now has its own page: defined words show their definition and example, and every page shows Scrabble and Words With Friends scores, letter pattern, anagrams and related words. The number of defined words grows as entries are added.`,
           'Scrabble and Words With Friends scores are added up from each game\'s own tile values, which differ slightly between the two games. They are shown as base scores, before any bonus squares or bingo bonuses.',
         ],
       },
@@ -310,6 +600,41 @@ export const STATIC_ROUTES: RouteInfo[] = [
       {
         heading: 'Third-party links',
         body: ['Pages may link to other websites. We are not responsible for the privacy practices of other sites.'],
+      },
+      {
+        heading: 'Changes to this policy',
+        body: ['We may update this policy from time to time. The date at the top shows when it last changed.'],
+      },
+    ],
+    faq: [],
+  },
+  {
+    ...base,
+    kind: 'page',
+    path: '/cookie-policy/',
+    title: `Cookie Policy | ${SITE_NAME}`,
+    description: 'How 5-Letter Words uses cookies and browser storage: the site itself sets no cookies, and saved words stay in your own browser.',
+    h1: 'Cookie Policy',
+    updated: CONTENT_UPDATED,
+    about: [`This page explains what ${SITE_NAME} stores in your browser. Last updated ${CONTENT_UPDATED}.`],
+    sections: [
+      {
+        heading: 'The site itself sets no cookies',
+        body: [
+          'Using the word finder, solvers and practice game does not place any cookie on your device, and the site does not run analytics or advertising services that would set their own cookies. If that ever changes, this page will be updated first to name the service.',
+        ],
+      },
+      {
+        heading: 'Browser storage instead of cookies',
+        body: [
+          'Words you save with the bookmark button and your practice-game statistics are stored in your own browser using local storage. That data never leaves your device, is not sent to any server, and can be removed at any time by clearing the site\'s data in your browser settings.',
+        ],
+      },
+      {
+        heading: 'Fonts loaded from Google',
+        body: [
+          'To display the Inter typeface, your browser requests font files from Google Fonts. Google does not set a cookie for that request, but it does receive your IP address and basic browser details as part of loading any file from its servers, as described in the Privacy Policy.',
+        ],
       },
       {
         heading: 'Changes to this policy',

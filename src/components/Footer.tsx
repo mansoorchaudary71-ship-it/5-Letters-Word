@@ -24,6 +24,7 @@ const INFO_LINKS = [
   { label: 'About', path: '/about/' },
   { label: 'Contact', path: '/contact/' },
   { label: 'Privacy Policy', path: '/privacy-policy/' },
+  { label: 'Cookie Policy', path: '/cookie-policy/' },
   { label: 'Terms of Use', path: '/terms/' },
   { label: 'Sitemap', path: '/sitemap/' },
 ].filter((l) => resolveRoute(l.path) !== null);
@@ -34,6 +35,8 @@ const COLLECTIONS: { tag: string; label: string }[] = [
   { tag: 'no-vowels', label: 'Words with No Vowels' },
   { tag: 'double-letters', label: 'Words with Double Letters' },
   { tag: 'high-scoring', label: 'High Scrabble Point Words' },
+  { tag: 'rare-letters', label: 'Words with Rare Letters (J, Q, X, Z)' },
+  { tag: 'vowel-rich', label: 'Words with Many Vowels' },
 ];
 
 const linkClass = 'text-slate-500 hover:text-ink transition-colors';

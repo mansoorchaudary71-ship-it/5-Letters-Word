@@ -17,10 +17,28 @@ interface WordFinderProps {
   initialEndsWith?: string;
   initialTag?: string;
   initialContains?: string;
+  /** Exact-position pattern from a list page, e.g. "_A___". Fills the pattern slots. */
+  initialPattern?: string;
+  /** Free-text search from a ?q= URL (home page search). */
+  initialSearch?: string;
+  /** Vowel filter from a vowel-count list page: '0' | '1' | '2' | '3' | '4+' | 'all'. */
+  initialVowelFilter?: string;
   heading?: string;
   /** Render the heading as an <h2> (used on the home page, where the hero owns the <h1>). */
   asSubheading?: boolean;
 }
+
+const slotsFromPattern = (pattern: string): string[] => {
+  const slots = ['', '', '', '', ''];
+  pattern
+    .toUpperCase()
+    .slice(0, 5)
+    .split('')
+    .forEach((c, i) => {
+      if (/[A-Z]/.test(c)) slots[i] = c;
+    });
+  return slots;
+};
 
 export const WordFinder: React.FC<WordFinderProps> = ({
   onSelectWord,
@@ -30,30 +48,33 @@ export const WordFinder: React.FC<WordFinderProps> = ({
   initialEndsWith = '',
   initialTag = 'all',
   initialContains = '',
+  initialPattern = '',
+  initialSearch = '',
+  initialVowelFilter = 'all',
   heading = '5 Letter Word Finder',
   asSubheading = false,
 }) => {
   const [filters, setFilters] = useState<FilterState>({
-    search: '',
+    search: initialSearch,
     startsWith: initialStartsWith,
     endsWith: initialEndsWith,
     contains: initialContains,
     excludes: '',
     pattern: '',
-    vowelFilter: 'all',
+    vowelFilter: initialVowelFilter,
     minScore: 1,
     maxScore: 35,
     tag: initialTag,
     sortBy: 'popularity',
   });
 
-  const [showAdvanced, setShowAdvanced] = useState(Boolean(initialContains));
+  const [showAdvanced, setShowAdvanced] = useState(Boolean(initialContains || initialVowelFilter !== 'all'));
   const [copiedAll, setCopiedAll] = useState(false);
   const [page, setPage] = useState(1);
   const PAGE_SIZE = 60;
 
-  // Pattern input slots (5 slots)
-  const [patternSlots, setPatternSlots] = useState<string[]>(['', '', '', '', '']);
+  // Pattern input slots (5 slots), prefilled from a list page's pattern when present.
+  const [patternSlots, setPatternSlots] = useState<string[]>(() => slotsFromPattern(initialPattern));
 
   const handleSlotChange = (index: number, val: string) => {
     const char = val.slice(-1).toUpperCase();
@@ -74,6 +95,22 @@ export const WordFinder: React.FC<WordFinderProps> = ({
       const prevInput = document.getElementById(`slot-input-${index - 1}`);
       prevInput?.focus();
     }
+  };
+
+  // Pasting a whole pattern (e.g. "S__RT" or "CRANE") spreads its letters across the slots.
+  const handleSlotPaste = (index: number, e: React.ClipboardEvent<HTMLInputElement>) => {
+    const text = e.clipboardData.getData('text').toUpperCase().replace(/[^A-Z_]/g, '');
+    if (text.length <= 1) return;
+    e.preventDefault();
+    const slots = [...patternSlots];
+    for (let i = 0; i < 5 && index + i < 5; i++) {
+      const c = text[i];
+      slots[index + i] = c && c !== '_' ? c : '';
+    }
+    setPatternSlots(slots);
+    setPage(1);
+    const last = Math.min(4, index + text.length - 1);
+    document.getElementById(`slot-input-${last}`)?.focus();
   };
 
   // Filter computation
@@ -251,6 +288,7 @@ export const WordFinder: React.FC<WordFinderProps> = ({
     { id: 'no-vowels', label: 'No vowels' },
     { id: 'vowel-rich', label: '3+ vowels' },
     { id: 'high-scoring', label: 'High scoring (15+)' },
+    { id: 'rare-letters', label: 'Rare letters J Q X Z' },
   ];
 
   return (
@@ -338,7 +376,7 @@ export const WordFinder: React.FC<WordFinderProps> = ({
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-sm font-semibold text-ink">Exact pattern</h3>
-                <p className="text-xs text-slate-500 mt-0.5">Type known letters into their slots. Empty slots match anything.</p>
+                <p className="text-xs text-slate-500 mt-0.5">Type known letters into their slots. Empty slots match anything. Tip: paste a full pattern like S__RT to fill all slots.</p>
               </div>
               {patternSlots.some((s) => s !== '') && (
                 <button
@@ -366,6 +404,7 @@ export const WordFinder: React.FC<WordFinderProps> = ({
                     placeholder="·"
                     onChange={(e) => handleSlotChange(idx, e.target.value)}
                     onKeyDown={(e) => handleSlotKeyDown(idx, e)}
+                    onPaste={(e) => handleSlotPaste(idx, e)}
                     className={`w-12 h-14 sm:w-14 sm:h-16 text-center font-semibold text-2xl uppercase rounded-xl border-2 outline-hidden transition-all placeholder:text-slate-300 ${
                       filled
                         ? 'bg-hit border-hit text-ink shadow-card'

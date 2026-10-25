@@ -1,7 +1,7 @@
 /**
  * Content quality audit for the dictionary. Run: npm run content:check
  * Fails (exit 1) when an authored entry has a quality problem. Add words to RAW_WORDS_DATA in src/data/words.ts;
- * every entry with a definition automatically gets its own page, so these rules protect page quality.
+ * every dictionary word gets its own page, and these rules protect the quality of the authored definitions.
  */
 import { ALL_WORDS, RAW_WORDS_DATA } from '../src/data/words';
 

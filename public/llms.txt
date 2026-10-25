@@ -1,0 +1,46 @@
+# 5-Letter Words
+
+> Free 5-letter word finder, Wordle solver, anagram solver and dictionary.
+> Canonical domain is set at deploy time (SITE_URL); paths below are site-relative.
+
+## Tools
+
+- / — 5 Letter Word Finder: search by pattern, starting letter, ending letter, letters contained, letters excluded, vowel count and Scrabble score, with definitions and scores
+- /wordle-solver/ — Wordle Solver: enter green, yellow and grey letters to see possible answers and best next guesses
+- /anagram-solver/ — Anagram Solver: unscramble letters, with ? and * blank tiles, for Scrabble and Words With Friends
+- /5-letter-words-a-z/ — A-Z directory of 5-letter words by starting letter, ending letter, containing letter, letter position and vowel count
+- /wordle-practice/ — Free unlimited Wordle practice game
+- /letter-frequency/ — Letter frequency chart for English and for 5-letter words, with a heatmap per position
+
+## Curated lists
+
+- /best-wordle-starting-words/ — Best Wordle starting words, ranked by letter coverage
+- /5-letter-palindromes/ — 5-letter palindromes
+- /5-letter-words-with-no-vowels/ — 5-letter words with no vowels
+- /5-letter-words-with-double-letters/ — 5-letter words with double letters
+- /high-scoring-5-letter-scrabble-words/ — High-scoring 5-letter Scrabble words
+- /5-letter-words-with-rare-letters-j-q-x-z/ — 5-letter words with J, Q, X or Z
+- /5-letter-words-with-2-vowels/ — 5-letter words with exactly 2 vowels (also 1, 3 and 4 vowel pages)
+
+## Guides
+
+- /guides/wordle-strategy/ — Wordle strategy: solve in fewer guesses
+- /guides/scrabble-five-letter-words/ — Scrabble five-letter words: scoring and tactics
+- /guides/find-a-word-from-letters/ — Find a 5-letter word from the letters you know
+- /guides/wordle-hints/ — Wordle hints without spoiling the answer
+- /guides/wordle-hard-mode/ — Wordle Hard Mode rules and strategy
+- /guides/wordle-variants-dordle-quordle/ — Dordle and Quordle strategy
+- /guides/5-letter-words-for-kids/ — 5-letter words for kids: vocabulary and games
+- /guides/crossword-5-letter-words/ — Crossword 5-letter words: solve faster
+
+## Word pages
+
+- /word/<word>/ — One page per dictionary word (for example /word/crane/): meaning where written, Scrabble and Words With Friends scores, letter pattern, anagrams and related words.
+
+## About
+
+- /about/ — How the word list works, where definitions come from, and trademark independence (not affiliated with The New York Times, Hasbro or Mattel)
+- /privacy-policy/ — Privacy policy
+- /cookie-policy/ — Cookie policy (the site itself sets no cookies)
+- /terms/ — Terms of use
+- /sitemap/ — Human-readable sitemap of every page

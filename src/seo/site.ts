@@ -12,4 +12,4 @@ export const SITE_TAGLINE = 'Word Finder, Wordle Solver & Scrabble Helper';
 export const SITE_CONTACT_EMAIL = '';
 
 /** Date the content was last reviewed (YYYY-MM-DD). Used for Article schema and the "updated" line on guides. */
-export const CONTENT_UPDATED = '2026-10-14';
+export const CONTENT_UPDATED = '2026-10-25';
