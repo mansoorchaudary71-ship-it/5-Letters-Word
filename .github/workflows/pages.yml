@@ -22,6 +22,7 @@ jobs:
       - run: npm run build
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          SITE_URL: https://mansoorchaudary71-ship-it.github.io/5-Letters-Word
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
